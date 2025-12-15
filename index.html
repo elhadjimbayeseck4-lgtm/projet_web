@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projet Final - Gestion des Équipements scolaires - Version Simplifiée</title>
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Leaflet Draw (outils de dessin) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>
+
+    <!-- Leaflet Measure (outil de mesure) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.css">
+    <script src="https://unpkg.com/leaflet-measure@3.1.0/dist/leaflet-measure.js"></script>
+
+    <!-- Leaflet MiniMap -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-minimap/3.6.1/Control.MiniMap.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* Navigation avec dégradé moderne */
+        .navbar {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%) !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            border-bottom: 3px solid #4facfe;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.4rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .navbar-brand:hover {
+            transform: scale(1.05);
+            text-shadow: 2px 2px 8px rgba(79, 172, 254, 0.5);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 80%;
+        }
+
+        .main-container {
+            display: flex;
+            height: calc(100vh - 56px);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8f9fa 100%);
+            overflow-y: auto;
+            box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
+            border-right: 2px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 10px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #00f2fe 0%, #4facfe 100%);
+        }
+
+        .sidebar-content {
+            padding: 25px;
+        }
+
+        #map {
+            flex: 1;
+            border-radius: 0;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Icônes de navigation dans le menu */
+        .nav-icon-btn {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.2) 0%, rgba(0, 242, 254, 0.2) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+            padding: 0.5rem 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .nav-icon-btn:hover {
+            color: #fff;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .panel-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-left: 4px solid transparent;
+            border-image: linear-gradient(180deg, #4facfe 0%, #00f2fe 100%) 1;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .panel-section:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.2);
+        }
+
+        .panel-section h3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            padding: 10px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .layer-item:hover {
+            background: linear-gradient(135deg, rgba(79, 172, 254, 0.1) 0%, rgba(0, 242, 254, 0.1) 100%);
+            transform: translateX(5px);
+        }
+
+        .layer-item input[type="checkbox"] {
+            margin-right: 12px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #4facfe;
+        }
+
+        .layer-count {
+            margin-left: auto;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(79, 172, 254, 0.3);
+        }
+
+        /* Symboles dans la sidebar */
+        .layer-symbol {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .symbol-polygon-arrondissement {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #fd7e14;
+            background: rgba(253, 126, 20, 0.4);
+            display: inline-block;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(253, 126, 20, 0.3);
+        }
+
+        .symbol-polygon-birkelane {
+            width: 24px;
+            height: 24px;
+            border: 3px solid #007bff;
+            background: rgba(0, 123, 255, 0.4);
+            display: inline-block;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+        }
+
+        .symbol-line {
+            width: 24px;
+            height: 4px;
+            background: linear-gradient(90deg, #fd7e14 0%, #ffa06e 100%);
+            display: inline-block;
+            border-radius: 2px;
+            box-shadow: 0 2px 5px rgba(253, 126, 20, 0.3);
+        }
+
+        .symbol-point {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .symbol-ecole {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        .symbol-localite {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+        }
+
+        /* Légende améliorée */
+        .legend {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+            border: 2px solid rgba(79, 172, 254, 0.3);
+        }
+
+        .legend h4 {
+            margin: 0 0 15px 0;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+            font-size: 0.95em;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+
+        .legend-item:hover {
+            background: rgba(79, 172, 254, 0.1);
+            transform: translateX(3px);
+        }
+
+        .legend-symbol {
+            margin-right: 12px;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe8a1 100%);
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 10px;
+            font-size: 0.9em;
+            color: #856404;
+            box-shadow: 0 3px 10px rgba(255, 193, 7, 0.2);
+        }
+
+        /* Chart container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 25px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Boutons améliorés */
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%) !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ffdb4d 100%) !important;
+            border: none !important;
+            color: #000 !important;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+            border: none !important;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+        }
+
+        /* Animation de chargement */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .loading {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        /* Responsive design amélioré */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: 300px;
+            }
+
+            .main-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <img src="img/sn.jpg" alt="SN"> Équipements scolaires - Birkelane
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Accueil</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">À propos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#catalogueModal">Catalogue</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#graphiqueModal">Graphique</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#helpModal">Aide</a>
+                    </li>
+                </ul>
+                <div class="d-flex gap-2">
+                    <button class="nav-icon-btn" onclick="precedent()" title="Équipement précédent">
+                        <i class="bi bi-chevron-left"></i>
+                    </button>
+                    <button class="nav-icon-btn" onclick="suivant()" title="Équipement suivant">
+                        <i class="bi bi-chevron-right"></i>
+                    </button>
+                    <button class="nav-icon-btn" onclick="vueGlobale()" title="Vue globale">
+                        <i class="bi bi-globe"></i>
+                    </button>
+                    <button class="nav-icon-btn" onclick="telechargerDonnees()" title="Télécharger les données">
+                        <i class="bi bi-download"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Container principal -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-content">
+                <!-- Contrôle des couches -->
+                <div class="panel-section">
+                    <h3><i class="bi bi-layers"></i> Couches cartographiques</h3>
+                    <div class="layer-item">
+                        <input type="checkbox" id="layerLocalites" checked onchange="toggleLayer('localites')">
+                        <span class="layer-symbol">🚩</span>
+                        <label for="layerLocalites">Localités</label>
+                        <span class="layer-count" id="countLocalites">0</span>
+                    </div>
+                    <div class="layer-item">
+                        <input type="checkbox" id="layerEcoles" checked onchange="toggleLayer('ecoles')">
+                        <span class="layer-symbol">🏫</span>
+                        <label for="layerEcoles">Écoles</label>
+                        <span class="layer-count" id="countEcoles">0</span>
+                    </div>
+                    <div class="layer-item">
+                        <input type="checkbox" id="layerRoutes" checked onchange="toggleLayer('routes')">
+                        <span class="layer-symbol symbol-line"></span>
+                        <label for="layerRoutes">Routes</label>
+                        <span class="layer-count" id="countRoutes">0</span>
+                    </div>
+                    <div class="layer-item">
+                        <input type="checkbox" id="layerArrondissements" checked
+                            onchange="toggleLayer('arrondissements')">
+                        <span class="layer-symbol symbol-polygon-arrondissement"></span>
+                        <label for="layerArrondissements">Arrondissements</label>
+                        <span class="layer-count" id="countArrondissements">0</span>
+                    </div>
+                    <div class="layer-item">
+                        <input type="checkbox" id="layerBirkelane" checked onchange="toggleLayer('birkelane')">
+                        <span class="layer-symbol symbol-polygon-birkelane"></span>
+                        <label for="layerBirkelane">Birkelane</label>
+                        <span class="layer-count" id="countBirkelane">0</span>
+                    </div>
+                </div>
+
+                <!-- Informations -->
+                <div class="info-box">
+                    <strong><i class="bi bi-info-circle"></i> Info:</strong> Cliquez sur les éléments de la carte pour
+                    voir les détails. Utilisez les outils de dessin et de mesure dans la barre latérale gauche de la
+                    carte.
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte -->
+        <div id="map"></div>
+    </div>
+
+    <!-- Modal À propos -->
+    <div class="modal fade" id="aboutModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">À propos</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Projet Final - Gestion des Équipements scolaires</strong></p>
+                    <p>Cette application cartographique interactive permet de visualiser et gérer les équipements
+                        scolaires de la région de Birkelane.</p>
+                    <p><strong>Fonctionnalités:</strong></p>
+                    <ul>
+                        <li>Visualisation des localités, écoles et routes</li>
+                        <li>Statistiques en temps réel</li>
+                        <li>Outils de dessin et de mesure</li>
+                        <li>Export des données</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Catalogue -->
+    <div class="modal fade" id="catalogueModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Catalogue des données</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Couche</th>
+                                <th>Type</th>
+                                <th>Nombre</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Localités</td>
+                                <td>Points</td>
+                                <td><span id="catalogueLocalites">0</span></td>
+                            </tr>
+                            <tr>
+                                <td>Écoles</td>
+                                <td>Points</td>
+                                <td><span id="catalogueEcoles">0</span></td>
+                            </tr>
+                            <tr>
+                                <td>Routes</td>
+                                <td>Lignes</td>
+                                <td><span id="catalogueRoutes">0</span></td>
+                            </tr>
+                            <tr>
+                                <td>Arrondissements</td>
+                                <td>Polygones</td>
+                                <td><span id="catalogueArrondissements">0</span></td>
+                            </tr>
+                            <tr>
+                                <td>Birkelane</td>
+                                <td>Polygone</td>
+                                <td><span id="catalogueBirkelane">0</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Aide -->
+    <div class="modal fade" id="helpModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Aide</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p><strong>Comment utiliser l'application:</strong></p>
+                    <ul>
+                        <li><strong>Couches:</strong> Cochez/décochez les cases pour afficher/masquer les couches</li>
+                        <li><strong>Navigation:</strong> Utilisez les flèches pour naviguer entre les équipements</li>
+                        <li><strong>Zoom:</strong> Molette de la souris ou boutons +/-</li>
+                        <li><strong>Dessin:</strong> Utilisez les outils dans la barre latérale gauche de la carte</li>
+                        <li><strong>Mesure:</strong> Outil de règle pour mesurer les distances</li>
+                        <li><strong>Export:</strong> Téléchargez vos dessins au format GeoJSON</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Graphique -->
+    <div class="modal fade" id="graphiqueModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Graphiques statistiques</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <h6>Répartition des équipements</h6>
+                    <div class="chart-container">
+                        <canvas id="chartEquipements"></canvas>
+                    </div>
+
+                    <h6 class="mt-4">Distribution par type</h6>
+                    <div class="chart-container">
+                        <canvas id="chartDistribution"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ========================================
+           INITIALISATION DE LA CARTE
+           ======================================== */
+
+        var centerLat = 14.0738;
+        var centerLon = -15.7420;
+        var initialZoom = 10;
+
+        var map = L.map('map', {
+            zoomControl: true
+        }).setView([centerLat, centerLon], initialZoom);
+
+        // Fonds de carte (Base Maps)
+        var osmStandard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 19
+        });
+
+        var osmHOT = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors, Tiles courtesy of Humanitarian OpenStreetMap Team',
+            maxZoom: 19
+        });
+
+        var satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+            attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
+            maxZoom: 19
+        });
+
+        // Ajouter le fond de carte par défaut
+        osmStandard.addTo(map);
+
+        // Créer un objet avec tous les fonds de carte
+        var baseMaps = {
+            "OpenStreetMap Standard": osmStandard,
+            "OpenStreetMap Humanitaire": osmHOT,
+            "Vue Satellite": satellite
+        };
+
+        // Groupes de couches
+        var layerLocalites = L.layerGroup().addTo(map);
+        var layerEcoles = L.layerGroup().addTo(map);
+        var layerRoutes = L.layerGroup().addTo(map);
+        var layerArrondissements = L.layerGroup().addTo(map);
+        var layerBirkelane = L.layerGroup().addTo(map);
+
+        // Couche pour les dessins
+        var drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+
+        // Contrôles de dessin
+        var drawControl = new L.Control.Draw({
+            edit: {
+                featureGroup: drawnItems
+            },
+            draw: {
+                polygon: true,
+                polyline: true,
+                rectangle: true,
+                circle: true,
+                marker: true,
+                circlemarker: false
+            }
+        });
+        map.addControl(drawControl);
+
+        map.on(L.Draw.Event.CREATED, function (e) {
+            drawnItems.addLayer(e.layer);
+        });
+
+        // Contrôle de sélection des fonds de carte
+        L.control.layers(baseMaps, null, {
+            position: 'topright',
+            collapsed: true
+        }).addTo(map);
+
+        // Outil de mesure
+        var measureControl = new L.Control.Measure({
+            position: 'topleft',
+            primaryLengthUnit: 'meters',
+            secondaryLengthUnit: 'kilometers',
+            primaryAreaUnit: 'sqmeters',
+            secondaryAreaUnit: 'hectares'
+        });
+        measureControl.addTo(map);
+
+        // Mini-map
+        var osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        var osmAttrib = '© OpenStreetMap contributors';
+        var osm2 = new L.TileLayer(osmUrl, { minZoom: 0, maxZoom: 13, attribution: osmAttrib });
+        var miniMap = new L.Control.MiniMap(osm2, { toggleDisplay: true }).addTo(map);
+
+        /* ========================================
+           DONNÉES ET STATISTIQUES
+           ======================================== */
+
+        var stats = {
+            localites: 0,
+            ecoles: 0,
+            routes: 0,
+            arrondissements: 0,
+            birkelane: 0
+        };
+
+        var equipementsList = [];
+        var currentIndex = 0;
+
+        /* ========================================
+           CHARGEMENT DES DONNÉES GEOJSON
+           ======================================== */
+
+        console.log("📂 Tentative de chargement des fichiers GeoJSON...");
+
+        // Localités
+        $.getJSON('data/localites.geojson', function (data) {
+            console.log("✅ Localités chargées:", data.features.length);
+            L.geoJSON(data, {
+                pointToLayer: function (feature, latlng) {
+                    return L.marker(latlng, {
+                        icon: L.divIcon({
+                            className: 'custom-localite-icon',
+                            html: '<span style="font-size: 30px;">🚩</span>',
+                            iconSize: [30, 30],
+                            iconAnchor: [15, 30],
+                            popupAnchor: [0, -30]
+                        })
+                    });
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    equipementsList.push({
+                        type: 'localite',
+                        layer: layer,
+                        latlng: layer.getLatLng()
+                    });
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #dc3545; margin-top: 0;">🏘️ ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> ${props.type || 'Localité'}</p>
+                            <p><strong>Population :</strong> ${props.population || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerLocalites);
+
+            stats.localites = equipementsList.filter(e => e.type === 'localite').length;
+            document.getElementById('countLocalites').textContent = stats.localites;
+            if (document.getElementById('catalogueLocalites')) {
+                document.getElementById('catalogueLocalites').textContent = stats.localites;
+            }
+            updateCharts();
+        }).fail(function() {
+            console.log("⚠️ Fichier localites.geojson non trouvé");
+        });
+
+        // Écoles
+        $.getJSON('data/ecoles birkelane.geojson', function (data) {
+            console.log("✅ Écoles chargées:", data.features.length);
+            L.geoJSON(data, {
+                pointToLayer: function (feature, latlng) {
+                    return L.marker(latlng, {
+                        icon: L.divIcon({
+                            className: 'custom-school-icon',
+                            html: '<span style="font-size: 30px;">🏫</span>',
+                            iconSize: [30, 30],
+                            iconAnchor: [15, 15],
+                            popupAnchor: [0, -15]
+                        })
+                    });
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    equipementsList.push({
+                        type: 'ecole',
+                        layer: layer,
+                        latlng: layer.getLatLng()
+                    });
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #28a745; margin-top: 0;">🏫 ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> ${props.type || 'École'}</p>
+                            <p><strong>Adresse :</strong> ${props.adresse || 'N/A'}</p>
+                            <p><strong>Élèves :</strong> ${props.eleves || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerEcoles);
+
+            stats.ecoles = equipementsList.filter(e => e.type === 'ecole').length;
+            document.getElementById('countEcoles').textContent = stats.ecoles;
+            if (document.getElementById('catalogueEcoles')) {
+                document.getElementById('catalogueEcoles').textContent = stats.ecoles;
+            }
+            updateCharts();
+        }).fail(function() {
+            console.log("⚠️ Fichier ecoles birkelane.geojson non trouvé");
+        });
+
+        // Routes
+        $.getJSON('data/routes.geojson', function (data) {
+            console.log("✅ Routes chargées:", data.features.length);
+            L.geoJSON(data, {
+                style: {
+                    color: "#fd7e14",
+                    weight: 3,
+                    opacity: 0.8
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #fd7e14; margin-top: 0;">🛣️ ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> ${props.type || 'Route'}</p>
+                            <p><strong>Classe :</strong> ${props.classe || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerRoutes);
+
+            stats.routes = data.features.length;
+            document.getElementById('countRoutes').textContent = stats.routes;
+            if (document.getElementById('catalogueRoutes')) {
+                document.getElementById('catalogueRoutes').textContent = stats.routes;
+            }
+            updateCharts();
+        }).fail(function() {
+            console.log("⚠️ Fichier routes.geojson non trouvé");
+        });
+
+        // Arrondissements
+        $.getJSON('data/Arrondissement Birkelane.geojson', function (data) {
+            console.log("✅ Arrondissements chargés:", data.features.length);
+            L.geoJSON(data, {
+                style: {
+                    color: "#fd7e14",
+                    weight: 2,
+                    fillColor: "#fd7e14",
+                    fillOpacity: 0.3
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #fd7e14; margin-top: 0;">📍 ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> Arrondissement</p>
+                            <p><strong>Population :</strong> ${props.population || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerArrondissements);
+
+            stats.arrondissements = data.features.length;
+            document.getElementById('countArrondissements').textContent = stats.arrondissements;
+            if (document.getElementById('catalogueArrondissements')) {
+                document.getElementById('catalogueArrondissements').textContent = stats.arrondissements;
+            }
+            updateCharts();
+        }).fail(function() {
+            console.log("⚠️ Fichier Arrondissement Birkelane.geojson non trouvé");
+        });
+
+        // Birkelane
+        $.getJSON('data/Birkelane.geojson', function (data) {
+            console.log("✅ Birkelane chargé:", data.features.length);
+            L.geoJSON(data, {
+                style: {
+                    color: "#007bff",
+                    weight: 2,
+                    fillColor: "#007bff",
+                    fillOpacity: 0.3
+                },
+                onEachFeature: function (feature, layer) {
+                    var props = feature.properties;
+                    layer.bindPopup(`
+                        <div style="min-width: 200px;">
+                            <h5 style="color: #007bff; margin-top: 0;">📍 ${props.nom || props.name}</h5>
+                            <p><strong>Type :</strong> Departement Birkelane</p>
+                            <p><strong>Population :</strong> ${props.population || 'N/A'}</p>
+                        </div>
+                    `);
+                }
+            }).addTo(layerBirkelane);
+
+            stats.birkelane = data.features.length;
+            document.getElementById('countBirkelane').textContent = stats.birkelane;
+            if (document.getElementById('catalogueBirkelane')) {
+                document.getElementById('catalogueBirkelane').textContent = stats.birkelane;
+            }
+            updateCharts();
+        }).fail(function() {
+            console.log("⚠️ Fichier Birkelane.geojson non trouvé");
+        });
+
+        /* ========================================
+           LÉGENDE DYNAMIQUE
+           ======================================== */
+
+        var legend = L.control({ position: 'bottomright' });
+
+        legend.onAdd = function (map) {
+            var div = L.DomUtil.create('div', 'legend');
+            div.innerHTML = `
+                <h4>Légende</h4>
+                <div class="legend-item">
+                    <span class="legend-symbol" style="font-size: 20px;">🚩</span>
+                    Localités
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol" style="font-size: 20px;">🏫</span>
+                    Écoles
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol symbol-line"></span>
+                    Routes
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol" style="display: inline-block; width: 20px; height: 15px; background-color: #fd7e14; border: 2px solid #fd7e14; opacity: 0.5;"></span>
+                    Arrondissements
+                </div>
+                <div class="legend-item">
+                    <span class="legend-symbol" style="display: inline-block; width: 20px; height: 15px; background-color: #007bff; border: 2px solid #007bff; opacity: 0.5;"></span>
+                    Birkelane
+                </div>
+            `;
+            return div;
+        };
+
+        legend.addTo(map);
+
+        /* ========================================
+           GRAPHIQUES CHART.JS
+           ======================================== */
+
+        var chartEquipements = null;
+        var chartDistribution = null;
+
+        function initCharts() {
+            var ctx1 = document.getElementById('chartEquipements');
+            if (ctx1) {
+                chartEquipements = new Chart(ctx1, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Localités', 'Écoles', 'Routes', 'Arrondissements', 'Birkelane'],
+                        datasets: [{
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: [
+                                'rgba(220, 53, 69, 0.8)',
+                                'rgba(40, 167, 69, 0.8)',
+                                'rgba(128, 128, 128, 0.8)',
+                                'rgba(253, 126, 20, 0.8)',
+                                'rgba(0, 123, 255, 0.8)'
+                            ],
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            var ctx2 = document.getElementById('chartDistribution');
+            if (ctx2) {
+                chartDistribution = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Localités', 'Écoles', 'Routes', 'Arrondissements', 'Birkelane'],
+                        datasets: [{
+                            label: 'Nombre d\'éléments',
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: [
+                                'rgba(220, 53, 69, 0.8)',
+                                'rgba(40, 167, 69, 0.8)',
+                                'rgba(128, 128, 128, 0.8)',
+                                'rgba(253, 126, 20, 0.8)',
+                                'rgba(0, 123, 255, 0.8)'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function updateCharts() {
+            var data = [stats.localites, stats.ecoles, stats.routes, stats.arrondissements, stats.birkelane];
+
+            if (chartEquipements) {
+                chartEquipements.data.datasets[0].data = data;
+                chartEquipements.update();
+            }
+
+            if (chartDistribution) {
+                chartDistribution.data.datasets[0].data = data;
+                chartDistribution.update();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initCharts();
+        });
+
+        /* ========================================
+           FONCTIONS DE NAVIGATION
+           ======================================== */
+
+        function toggleLayer(type) {
+            var layer;
+            var checkbox;
+
+            switch (type) {
+                case 'localites':
+                    layer = layerLocalites;
+                    checkbox = document.getElementById('layerLocalites');
+                    break;
+                case 'ecoles':
+                    layer = layerEcoles;
+                    checkbox = document.getElementById('layerEcoles');
+                    break;
+                case 'routes':
+                    layer = layerRoutes;
+                    checkbox = document.getElementById('layerRoutes');
+                    break;
+                case 'arrondissements':
+                    layer = layerArrondissements;
+                    checkbox = document.getElementById('layerArrondissements');
+                    break;
+                case 'birkelane':
+                    layer = layerBirkelane;
+                    checkbox = document.getElementById('layerBirkelane');
+                    break;
+            }
+
+            if (checkbox.checked) {
+                map.addLayer(layer);
+            } else {
+                map.removeLayer(layer);
+            }
+        }
+
+        function precedent() {
+            if (equipementsList.length === 0) {
+                alert("Aucun équipement chargé");
+                return;
+            }
+            currentIndex = (currentIndex - 1 + equipementsList.length) % equipementsList.length;
+            naviguerVers(currentIndex);
+        }
+
+        function suivant() {
+            if (equipementsList.length === 0) {
+                alert("Aucun équipement chargé");
+                return;
+            }
+            currentIndex = (currentIndex + 1) % equipementsList.length;
+            naviguerVers(currentIndex);
+        }
+
+        function naviguerVers(index) {
+            var item = equipementsList[index];
+            map.setView(item.latlng, 16);
+            item.layer.openPopup();
+        }
+
+        function vueGlobale() {
+            var allLayers = L.featureGroup([layerLocalites, layerEcoles, layerRoutes, layerArrondissements, layerBirkelane]);
+            if (allLayers.getLayers().length > 0) {
+                map.fitBounds(allLayers.getBounds());
+            } else {
+                map.setView([centerLat, centerLon], initialZoom);
+            }
+        }
+
+        function telechargerDonnees() {
+            if (drawnItems.getLayers().length === 0) {
+                alert("Aucune donnée à télécharger. Dessinez d'abord sur la carte.");
+                return;
+            }
+            var data = drawnItems.toGeoJSON();
+            var dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(data, null, 2));
+            var downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "mes_donnees.geojson");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+            alert("✅ Fichier GeoJSON téléchargé !");
+        }
+
+        /* ========================================
+           OUTILS SUPPLÉMENTAIRES
+           ======================================== */
+
+        L.control.scale({ imperial: false }).addTo(map);
+
+        console.log("✅ Carte initialisée avec succès!");
+        console.log("ℹ️ Si les données GeoJSON ne s'affichent pas, vérifiez qu'ils existent dans le dossier data/");
+    </script>
+</body>
+
+</html>

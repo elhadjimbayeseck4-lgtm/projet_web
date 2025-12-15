@@ -1,0 +1,31 @@
+{
+"type": "FeatureCollection",
+"name": "ecoles birkelane",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{ "type": "Feature", "properties": { "osm_id": "248722213", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 1516 }, "geometry": { "type": "Point", "coordinates": [ -15.743426492638491, 14.126745781692534 ] } },
+{ "type": "Feature", "properties": { "osm_id": "248722214", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 1517 }, "geometry": { "type": "Point", "coordinates": [ -15.741277878271433, 14.130087853971361 ] } },
+{ "type": "Feature", "properties": { "osm_id": "300727038", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 2048 }, "geometry": { "type": "Point", "coordinates": [ -15.732091166873829, 14.115936876785497 ] } },
+{ "type": "Feature", "properties": { "osm_id": "302411410", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 2058 }, "geometry": { "type": "Point", "coordinates": [ -15.672001979607614, 13.843529533761 ] } },
+{ "type": "Feature", "properties": { "osm_id": "367375080", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 3537 }, "geometry": { "type": "Point", "coordinates": [ -15.745041649852226, 14.040419700209043 ] } },
+{ "type": "Feature", "properties": { "osm_id": "367383518", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 3539 }, "geometry": { "type": "Point", "coordinates": [ -15.734079719903093, 14.001941522083655 ] } },
+{ "type": "Feature", "properties": { "osm_id": "367463551", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 3554 }, "geometry": { "type": "Point", "coordinates": [ -15.616619850225845, 13.931583200304487 ] } },
+{ "type": "Feature", "properties": { "osm_id": "367619010", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 3558 }, "geometry": { "type": "Point", "coordinates": [ -15.682310715766846, 14.22648233229387 ] } },
+{ "type": "Feature", "properties": { "osm_id": "367619011", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 3559 }, "geometry": { "type": "Point", "coordinates": [ -15.682241849281866, 14.227096949664542 ] } },
+{ "type": "Feature", "properties": { "osm_id": "389088778", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 4585 }, "geometry": { "type": "Point", "coordinates": [ -15.64795906336002, 14.089876641793637 ] } },
+{ "type": "Feature", "properties": { "osm_id": "389088780", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 4586 }, "geometry": { "type": "Point", "coordinates": [ -15.595295250875097, 14.088426865407541 ] } },
+{ "type": "Feature", "properties": { "osm_id": "628903254", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 6468 }, "geometry": { "type": "Point", "coordinates": [ -15.751377304419009, 14.1297421824558 ] } },
+{ "type": "Feature", "properties": { "osm_id": "676405743", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 6809 }, "geometry": { "type": "Point", "coordinates": [ -15.665886439507517, 14.150249674882616 ] } },
+{ "type": "Feature", "properties": { "osm_id": "676405750", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 6810 }, "geometry": { "type": "Point", "coordinates": [ -15.658092929944701, 14.158814057223026 ] } },
+{ "type": "Feature", "properties": { "osm_id": "676405767", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 6811 }, "geometry": { "type": "Point", "coordinates": [ -15.704078999246349, 14.128217250625653 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1110320190", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8340 }, "geometry": { "type": "Point", "coordinates": [ -15.714924418427131, 13.971806041615594 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1111554085", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8345 }, "geometry": { "type": "Point", "coordinates": [ -15.774937229869238, 14.05609530255623 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1112233977", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8353 }, "geometry": { "type": "Point", "coordinates": [ -15.644647629184703, 14.031788875056577 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1112233983", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8355 }, "geometry": { "type": "Point", "coordinates": [ -15.629740010992691, 14.004417433917467 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1153243558", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8969 }, "geometry": { "type": "Point", "coordinates": [ -15.72193673189463, 14.046373353347633 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1153243560", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8970 }, "geometry": { "type": "Point", "coordinates": [ -15.695652115152939, 14.057833509508896 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1153243561", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8971 }, "geometry": { "type": "Point", "coordinates": [ -15.677618708036903, 14.061256275256937 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1159357868", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 8993 }, "geometry": { "type": "Point", "coordinates": [ -15.735248731543663, 14.276004234607797 ] } },
+{ "type": "Feature", "properties": { "osm_id": "1213588930", "code": 2082, "fclass": "school", "name": null, "ORIG_FID": 9275 }, "geometry": { "type": "Point", "coordinates": [ -15.513124351107876, 13.93505547822781 ] } }
+]
+}
